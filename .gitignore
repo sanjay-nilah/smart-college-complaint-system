@@ -1,0 +1,19 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# PRIVATE: Gmail password
+email_config.py
+
+# Photos uploaded by users
+static/uploads/*
+!static/uploads/.gitkeep
+
+# VS Code / OS files
+.vscode/
+.DS_Store
+Thumbs.db

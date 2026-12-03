@@ -1,0 +1,190 @@
+:root {
+  --brand-1: #4338ca;
+  --brand-2: #2563eb;
+  --ink: #1f2937;
+  --muted: #6b7280;
+}
+
+body.app-page {
+  min-height: 100vh;
+  margin: 0;
+  background: #f4f6fb;
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Top bar */
+.app-navbar {
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  padding: 12px 0;
+  box-shadow: 0 4px 16px rgba(37, 50, 140, 0.25);
+}
+
+.app-navbar .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.app-navbar .brand i {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  background: #fff;
+  color: var(--brand-1);
+}
+
+.user-chip .role {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: capitalize;
+  opacity: 0.85;
+}
+
+.btn-logout {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 10px;
+  padding: 6px 14px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: background 0.15s;
+}
+.btn-logout:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+/* Welcome banner */
+.hero {
+  margin-top: 28px;
+  padding: 30px 32px;
+  border-radius: 20px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  right: -60px;
+  top: -80px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+}
+.hero h1 { font-size: 1.7rem; font-weight: 700; margin-bottom: 4px; }
+.hero p { margin: 0; opacity: 0.9; }
+.hero > * { position: relative; z-index: 1; }
+
+/* Number tiles */
+.section-title {
+  margin: 34px 0 14px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(31, 41, 55, 0.06);
+}
+
+.stat-icon {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  border-radius: 14px;
+  flex: none;
+}
+
+.stat-number { font-size: 1.8rem; font-weight: 700; line-height: 1; }
+.stat-label { color: var(--muted); font-size: 0.9rem; }
+
+.tone-indigo { background: #eef2ff; color: #4338ca; }
+.tone-amber  { background: #fef3c7; color: #b45309; }
+.tone-blue   { background: #dbeafe; color: #1d4ed8; }
+.tone-green  { background: #dcfce7; color: #15803d; }
+
+/* Action cards */
+.action-card {
+  position: relative;
+  height: 100%;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #eef0f6;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(31, 41, 55, 0.06);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.action-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(37, 50, 140, 0.15);
+}
+
+.action-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  color: #fff;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+.icon-blue   { background: linear-gradient(135deg, #4338ca, #2563eb); }
+.icon-teal   { background: linear-gradient(135deg, #0d9488, #14b8a6); }
+.icon-green  { background: linear-gradient(135deg, #15803d, #22c55e); }
+.icon-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+
+.action-card h5 { font-weight: 700; margin-bottom: 6px; }
+.action-card p { color: var(--muted); margin-bottom: 16px; }
+
+.action-link {
+  color: var(--brand-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+.action-link i { transition: margin-left 0.15s; }
+.action-card:hover .action-link i { margin-left: 4px; }
+
+.admin-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #15803d;
+  background: #dcfce7;
+  border-radius: 999px;
+  vertical-align: middle;
+}

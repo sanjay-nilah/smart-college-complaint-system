@@ -1,0 +1,7 @@
+{# Small reusable pieces. Import with:  {% from "_macros.html" import status_pill %} #}
+{% macro status_pill(status) -%}
+  {% if status == "Resolved" %}<span class="pill pill-resolved">Resolved</span>
+  {% elif status == "In Progress" %}<span class="pill pill-progress">In Progress</span>
+  {% elif status == "Assigned" %}<span class="pill pill-assigned">Assigned</span>
+  {% else %}<span class="pill pill-pending">Pending</span>{% endif %}
+{%- endmacro %}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart College Complaint System{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+</head>
+<body class="app-page">
+
+  {% set p = request.path %}
+  <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+    <div class="container">
+      <a href="/dashboard" class="brand"><i class="bi bi-tools"></i> College Complaint System</a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false"
+              aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mt-3 mt-lg-0">
+          <li class="nav-item">
+            <a class="nav-link {% if p == '/dashboard' %}active{% endif %}" href="/dashboard"><i class="bi bi-house"></i> Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if p == '/submit-complaint' %}active{% endif %}" href="/submit-complaint"><i class="bi bi-plus-circle"></i> Submit</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if p == '/my-complaints' %}active{% endif %}" href="/my-complaints"><i class="bi bi-list-check"></i> My complaints</a>
+          </li>
+          {% if session.get('role') == 'admin' %}
+          <li class="nav-item">
+            <a class="nav-link {% if p == '/admin/complaints' %}active{% endif %}" href="/admin/complaints"><i class="bi bi-kanban"></i> Manage</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if p == '/admin/reports' %}active{% endif %}" href="/admin/reports"><i class="bi bi-bar-chart-line"></i> Reports</a>
+          </li>
+          {% endif %}
+        </ul>
+
+        <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
+          <div class="user-chip">
+            <div class="avatar">{{ session.get('name', '?')[0]|upper }}</div>
+            <div class="lh-sm">
+              <strong>{{ session.get('name', '') }}</strong>
+              <span class="role">{{ session.get('role', '') }}</span>
+            </div>
+          </div>
+          <a href="/logout" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="{% block container_class %}container{% endblock %} pb-5">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-area">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

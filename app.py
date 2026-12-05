@@ -44,23 +44,42 @@ def admin_only():
     return None
 
 
-def send_resolved_email(to_email, user_name, complaint_id, title):
-    """Sends the 'complaint resolved' email. Returns True if sent, False if it failed."""
+email_error = {"text": ""}  # remembers why the last email failed, so the page can show it
+
+
+def explain_email_error(error):
+    """Turns a technical email error into a short sentence a beginner can act on."""
+    text = str(error)
+    if "535" in text or "Username and Password not accepted" in text or "BadCredentials" in text:
+        return "Gmail rejected the login. The App Password in email_config.py is wrong. Create a new one at myaccount.google.com/apppasswords."
+    if "Application-specific password required" in text:
+        return "Gmail needs an App Password (not your normal password). Create one at myaccount.google.com/apppasswords."
+    if "unexpectedly closed" in text or "timed out" in text or "getaddrinfo" in text or "Connection" in text:
+        return "Could not reach Gmail. The network may block email. Try a mobile hotspot. (" + text + ")"
+    if "Recipient" in text or "550" in text or "553" in text:
+        return "Gmail rejected the customer's email address. Check that it is real. (" + text + ")"
+    return text
+
+
+def _send_email(to_email, subject, body):
+    """Sends one email through Gmail. Returns True if sent, False if it failed."""
+    email_error["text"] = ""
     if email_config is None:
-        print("Email not sent: email_config.py is missing (copy email_config.example.py).")
+        email_error["text"] = "email_config.py was not found. Put it in the same folder as app.py."
+        print("Email not sent:", email_error["text"])
+        return False
+    if ("PASTE" in email_config.EMAIL_APP_PASSWORD
+            or "xxxx" in email_config.EMAIL_APP_PASSWORD
+            or not email_config.EMAIL_APP_PASSWORD.strip()):
+        email_error["text"] = "The App Password in email_config.py is not filled in yet. Paste your 16-letter code and save the file."
+        print("Email not sent:", email_error["text"])
         return False
     try:
         msg = EmailMessage()
-        msg["Subject"] = f"Your complaint #{complaint_id} has been resolved"
+        msg["Subject"] = subject
         msg["From"] = email_config.EMAIL_ADDRESS
         msg["To"] = to_email
-        msg.set_content(
-            f"Hello {user_name},\n\n"
-            f"Good news! Your complaint \"{title}\" (#{complaint_id}) has been marked as RESOLVED.\n\n"
-            f"If the problem still exists, please submit a new complaint.\n\n"
-            f"Thank you,\n"
-            f"Smart College Complaint & Maintenance Management System"
-        )
+        msg.set_content(body)
 
         # Try port 587 (STARTTLS) first. Some networks block it, so fall back to port 465 (SSL).
         try:
@@ -75,13 +94,55 @@ def send_resolved_email(to_email, user_name, complaint_id, title):
                 server.send_message(msg)
         return True
     except Exception as error:
+        email_error["text"] = explain_email_error(error)
         print("Email could not be sent:", error)
         return False
 
 
+def send_status_email(to_email, user_name, complaint_id, title, status, department=None):
+    """Emails the customer about a status change (Assigned, In Progress or Resolved)."""
+    footer = (
+        "\n\nThank you,\n"
+        "Smart College Complaint & Maintenance Management System"
+    )
+
+    if status == "Assigned":
+        where = f" to the {department} department" if department else ""
+        subject = f"Your complaint #{complaint_id} has been assigned"
+        body = (
+            f"Hello {user_name},\n\n"
+            f"Your complaint \"{title}\" (#{complaint_id}) has been assigned{where}.\n"
+            f"The team will start working on it soon. You can track the status after you log in."
+            + footer
+        )
+    elif status == "In Progress":
+        subject = f"Work has started on your complaint #{complaint_id}"
+        body = (
+            f"Hello {user_name},\n\n"
+            f"Work has started on your complaint \"{title}\" (#{complaint_id})."
+            + footer
+        )
+    elif status == "Resolved":
+        subject = f"Your complaint #{complaint_id} has been resolved"
+        body = (
+            f"Hello {user_name},\n\n"
+            f"Good news! Your complaint \"{title}\" (#{complaint_id}) has been marked as RESOLVED.\n\n"
+            f"If the problem still exists, please submit a new complaint."
+            + footer
+        )
+    else:
+        return False  # no email for Pending
+
+    return _send_email(to_email, subject, body)
+
+
+def send_resolved_email(to_email, user_name, complaint_id, title):
+    return send_status_email(to_email, user_name, complaint_id, title, "Resolved")
+
+
 def get_complaint_with_user(cursor, complaint_id):
     cursor.execute(
-        "SELECT c.id, c.title, c.status, u.name AS user_name, u.email AS user_email "
+        "SELECT c.id, c.title, c.status, c.department_id, u.name AS user_name, u.email AS user_email "
         "FROM complaints c JOIN users u ON c.user_id = u.id "
         "WHERE c.id = %s",
         (complaint_id,)
@@ -280,19 +341,30 @@ def admin_update(complaint_id):
         (department_id, status, complaint_id)
     )
     db.commit()
+
+    department_name = None
+    if department_id:
+        cursor.execute("SELECT name FROM departments WHERE id = %s", (department_id,))
+        row = cursor.fetchone()
+        if row:
+            department_name = row["name"]
+
     cursor.close()
     db.close()
 
     flash(f"Complaint #{complaint_id} updated.", "success")
 
-    # Email the customer only when it has just become Resolved
-    if status == "Resolved" and complaint["status"] != "Resolved":
-        if send_resolved_email(complaint["user_email"], complaint["user_name"],
-                               complaint_id, complaint["title"]):
+    # Email the customer when the status changed, or when it was re-assigned to another department
+    new_department = int(department_id) if department_id else None
+    status_changed = status != complaint["status"]
+    reassigned = status == "Assigned" and new_department != complaint["department_id"]
+
+    if (status_changed or reassigned) and status in ("Assigned", "In Progress", "Resolved"):
+        if send_status_email(complaint["user_email"], complaint["user_name"],
+                             complaint_id, complaint["title"], status, department_name):
             flash(f"Email sent to {complaint['user_email']}.", "success")
         else:
-            flash("Status saved, but the email could not be sent. Check email_config.py "
-                  "and the black window for details.", "warning")
+            flash("Saved, but the email could not be sent. Reason: " + email_error["text"], "warning")
 
     return redirect("/admin/complaints")
 
@@ -328,8 +400,7 @@ def admin_resolve(complaint_id):
                            complaint_id, complaint["title"]):
         flash(f"Email sent to {complaint['user_email']}.", "success")
     else:
-        flash("Marked as resolved, but the email could not be sent. Check email_config.py "
-              "and the black window for details.", "warning")
+        flash("Marked as resolved, but the email could not be sent. Reason: " + email_error["text"], "warning")
 
     return redirect("/admin/complaints")
 

@@ -188,3 +188,120 @@ body.app-page {
   border-radius: 999px;
   vertical-align: middle;
 }
+
+/* ---------- Navigation links ---------- */
+.app-navbar .navbar-nav { gap: 4px; margin-left: 24px; }
+.app-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.82);
+  border-radius: 10px;
+  padding: 8px 14px !important;
+  font-weight: 500;
+}
+.app-navbar .nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+.app-navbar .nav-link.active { color: #fff; background: rgba(255, 255, 255, 0.2); }
+.app-navbar .navbar-toggler { border-color: rgba(255, 255, 255, 0.5); }
+@media (max-width: 991.98px) { .app-navbar .navbar-nav { margin-left: 0; } }
+
+/* ---------- Page header ---------- */
+.page-header {
+  margin: 28px 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.page-header h1 { font-size: 1.6rem; font-weight: 700; margin: 0; }
+.page-header p { margin: 0; color: var(--muted); }
+
+.flash-area { margin-top: 20px; }
+
+/* ---------- Panels and buttons ---------- */
+.panel {
+  background: #fff;
+  border: 1px solid #eef0f6;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(31, 41, 55, 0.06);
+  overflow: hidden;
+}
+.panel-body { padding: 28px; }
+
+.btn-brand {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn-brand:hover { color: #fff; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35); }
+
+.btn-soft {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+  color: var(--brand-2);
+  background: #eef2ff;
+  text-decoration: none;
+}
+.btn-soft:hover { background: #e0e7ff; color: var(--brand-1); }
+.btn-soft.sm { padding: 5px 12px; font-size: 0.85rem; }
+
+/* ---------- Forms with icons ---------- */
+.panel .input-group-text { background: #f3f4f6; border-right: 0; color: var(--muted); }
+.panel .input-group .form-control,
+.panel .input-group .form-select { border-left: 0; padding: 11px 12px; }
+.panel .input-group:focus-within .input-group-text { border-color: var(--brand-2); color: var(--brand-2); }
+.panel .form-control:focus,
+.panel .form-select:focus { box-shadow: none; border-color: var(--brand-2); }
+.input-group.align-top .input-group-text { align-items: flex-start; padding-top: 12px; }
+.photo-preview { display: none; max-height: 180px; margin-top: 12px; border-radius: 12px; }
+
+.tip { display: flex; gap: 10px; margin-bottom: 12px; color: var(--muted); }
+.tip i { color: var(--brand-2); }
+
+/* ---------- Status pills ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill-pending  { background: #fef3c7; color: #b45309; }
+.pill-assigned { background: #e0f2fe; color: #0369a1; }
+.pill-progress { background: #dbeafe; color: #1d4ed8; }
+.pill-resolved { background: #dcfce7; color: #15803d; }
+
+/* ---------- Tables ---------- */
+.data-table { margin: 0; }
+.data-table thead th {
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #eef0f6;
+  padding: 14px 16px;
+  white-space: nowrap;
+}
+.data-table td { padding: 14px 16px; vertical-align: middle; border-color: #f1f3f8; }
+.data-table tbody tr:hover { background: #fafbff; }
+
+.empty-state { text-align: center; padding: 56px 20px; color: var(--muted); }
+.empty-state i { display: block; margin-bottom: 10px; font-size: 2.6rem; color: #c7d2fe; }
+.empty-state h5 { color: var(--ink); }
+
+/* ---------- Report bars ---------- */
+.bar-row { margin-bottom: 18px; }
+.progress { height: 10px; border-radius: 999px; background: #eef2ff; }
+.bar-brand { background: linear-gradient(90deg, var(--brand-1), var(--brand-2)); }
